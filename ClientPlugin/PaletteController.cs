@@ -20,7 +20,7 @@ namespace Farvane.PaintColorPicker;
 internal sealed class PaletteController : IDisposable
 {
     internal const string OwnerId = "farvane.fns-paint-color-picker";
-    internal const string SupportedBuild = "4.0.0.3169";
+    internal const string SupportedBuild = "4.1.1.84";
 
     private static readonly AccessTools.FieldRef<PaintToolControllableComponent, bool> RemovedFromScene =
         AccessTools.FieldRefAccess<PaintToolControllableComponent, bool>("_removedFromScene");
