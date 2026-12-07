@@ -6,7 +6,7 @@ Type hex colour codes (`#RRGGBB` or `#RGB`) into your paint gun palette slots,
 see the colour the game will actually store before you apply it, and keep
 named presets (for example the FNS livery) to reuse in other worlds.
 
-Requires **Pulsar Modern** and **SE2 4.0.0.3169**. Other game builds are
+Requires **Pulsar Modern** and **SE2 4.1.1.84**. Other game builds are
 disabled until validated. Windows is the release test platform.
 
 ## Install
