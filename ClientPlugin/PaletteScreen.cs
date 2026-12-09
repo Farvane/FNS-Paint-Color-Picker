@@ -52,7 +52,8 @@ internal sealed class PaletteScreen : ScreenView
 
         var panel = new StackPanel { Margin = new Thickness(30), Spacing = 18 };
         panel.Children.Add(new TextBlock { Text = "[FNS] GRIDWORX - Paint Gun Color Picker", FontSize = 25 });
-        panel.Children.Add(new TextBlock { Text = "v" + Plugin.Version + " • SE2 " + PaletteController.SupportedBuild, TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = "v" + Plugin.Version + " • SE2 " + PaletteController.GameBuild +
+            (PaletteController.GameBuild == PaletteController.ValidatedBuild ? "" : " (validated on " + PaletteController.ValidatedBuild + ")"), TextWrapping = TextWrapping.Wrap });
         panel.Children.Add(_status);
         panel.Children.Add(new TextBlock
         {

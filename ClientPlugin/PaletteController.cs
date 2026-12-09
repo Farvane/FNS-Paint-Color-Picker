@@ -20,7 +20,11 @@ namespace Farvane.PaintColorPicker;
 internal sealed class PaletteController : IDisposable
 {
     internal const string OwnerId = "farvane.fns-paint-color-picker";
-    internal const string SupportedBuild = "4.1.1.84";
+    /// <summary>The SE2 build this release was tested on. Other builds load; a moved hook turns the plugin off.</summary>
+    internal const string ValidatedBuild = "4.1.1.90";
+
+    /// <summary>The running SE2 build (Game2.Simulation assembly version).</summary>
+    internal static readonly string GameBuild = typeof(PaintToolPerPlayerData).Assembly.GetName().Version?.ToString() ?? "unknown";
 
     private static readonly AccessTools.FieldRef<PaintToolControllableComponent, bool> RemovedFromScene =
         AccessTools.FieldRefAccess<PaintToolControllableComponent, bool>("_removedFromScene");
@@ -36,9 +40,10 @@ internal sealed class PaletteController : IDisposable
     {
         try
         {
-            var version = typeof(PaintToolPerPlayerData).Assembly.GetName().Version?.ToString();
-            if (version != SupportedBuild)
-                throw new InvalidOperationException("Supported SE2 build: " + SupportedBuild + "; found " + version);
+            // No build pin: the hooks below are looked up by name, so a game update that moves one turns the plugin
+            // off with the reason instead of every new build being refused.
+            if (GameBuild != ValidatedBuild)
+                Diag.Info("Running on SE2 " + GameBuild + "; this release was validated on " + ValidatedBuild + ".");
             if (_instance is not null)
                 throw new InvalidOperationException("Another Paint Color Picker instance is already running");
             var setter = AccessTools.PropertySetter(typeof(PaintToolControllableComponent), "PaintData")

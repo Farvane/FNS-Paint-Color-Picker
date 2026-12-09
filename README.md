@@ -1,13 +1,15 @@
 # \[FNS\] GRIDWORX - Paint Gun Color Picker
 
-**v1.1.1** — optional Pulsar Modern client plugin for Space Engineers 2.
+**v1.1.3** — optional Pulsar Modern client plugin for Space Engineers 2.
 
 Type hex colour codes (`#RRGGBB` or `#RGB`) into your paint gun palette slots,
 see the colour the game will actually store before you apply it, and keep
 named presets (for example the FNS livery) to reuse in other worlds.
 
-Requires **Pulsar Modern** and **SE2 4.1.1.84**. Other game builds are
-disabled until validated. Windows is the release test platform.
+Requires **Pulsar Modern**. Validated on **SE2 4.1.1.90**. Other game builds
+load too and the SE2 log notes the difference; if an update moves the paint
+tool hook the plugin turns off and its window says why. Windows is the release
+test platform.
 
 ## Install
 
