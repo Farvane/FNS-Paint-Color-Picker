@@ -20,16 +20,18 @@ namespace Farvane.PaintColorPicker;
 internal sealed class PaletteController : IDisposable
 {
     internal const string OwnerId = "farvane.fns-paint-color-picker";
-    /// <summary>The SE2 build this release was tested on. Other builds load; a moved hook turns the plugin off.</summary>
+    /// <summary>
+    /// The SE2 build this release was tested on. Other builds load; a moved hook or field turns the plugin off with the
+    /// reason (all name lookups run inside the constructor's try).
+    /// </summary>
     internal const string ValidatedBuild = "4.1.1.90";
 
     /// <summary>The running SE2 build (Game2.Simulation assembly version).</summary>
     internal static readonly string GameBuild = typeof(PaintToolPerPlayerData).Assembly.GetName().Version?.ToString() ?? "unknown";
 
-    private static readonly AccessTools.FieldRef<PaintToolControllableComponent, bool> RemovedFromScene =
-        AccessTools.FieldRefAccess<PaintToolControllableComponent, bool>("_removedFromScene");
-    private static readonly AccessTools.FieldRef<PaintToolControllableComponent, IOwnerProvider> Owner =
-        AccessTools.FieldRefAccess<PaintToolControllableComponent, IOwnerProvider>("_owner");
+    // Set by the constructor; null only while the plugin is off (unsupported), when nothing reads them.
+    private static AccessTools.FieldRef<PaintToolControllableComponent, bool>? RemovedFromScene;
+    private static AccessTools.FieldRef<PaintToolControllableComponent, IOwnerProvider>? Owner;
 
     private static PaletteController? _instance;
     private readonly Harmony? _harmony;
@@ -46,6 +48,8 @@ internal sealed class PaletteController : IDisposable
                 Diag.Info("Running on SE2 " + GameBuild + "; this release was validated on " + ValidatedBuild + ".");
             if (_instance is not null)
                 throw new InvalidOperationException("Another Paint Color Picker instance is already running");
+            RemovedFromScene = FieldRef<bool>("_removedFromScene");
+            Owner = FieldRef<IOwnerProvider>("_owner");
             var setter = AccessTools.PropertySetter(typeof(PaintToolControllableComponent), "PaintData")
                 ?? throw new InvalidOperationException("Paint tool data hook not found");
             _harmony = new Harmony(OwnerId);
@@ -58,6 +62,13 @@ internal sealed class PaletteController : IDisposable
             Diag.Info(_unsupported);
             _harmony?.UnpatchAll(OwnerId);
         }
+    }
+
+    private static AccessTools.FieldRef<PaintToolControllableComponent, T> FieldRef<T>(string name)
+    {
+        if (AccessTools.Field(typeof(PaintToolControllableComponent), name) is null)
+            throw new InvalidOperationException("Paint tool field " + name + " not found");
+        return AccessTools.FieldRefAccess<PaintToolControllableComponent, T>(name);
     }
 
     // Vanilla assigns PaintData when the tool's client component joins the scene.
@@ -190,7 +201,7 @@ internal sealed class PaletteController : IDisposable
             reason = "Waiting — equip the paint gun in a world";
             return false;
         }
-        if (RemovedFromScene(candidate) || candidate.PaintData is null)
+        if (RemovedFromScene is not { } removed || removed(candidate) || candidate.PaintData is null)
         {
             reason = "Waiting — equip the paint gun (it was put away or the world unloaded)";
             return false;
@@ -211,7 +222,7 @@ internal sealed class PaletteController : IDisposable
         {
             var session = tool.GetSession();
             var local = session?.Get<IPlayerIdentityProvider>()?.LocalIdentity;
-            var owner = Owner(tool)?.Owner;
+            var owner = Owner is { } ownerOf ? ownerOf(tool)?.Owner : null;
             // If either side cannot be resolved, rely on the server: it always edits the sender's palette.
             return local is null || owner is null || owner.Value.Equals(local.Value);
         }

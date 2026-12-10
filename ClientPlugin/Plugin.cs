@@ -15,7 +15,7 @@ namespace Farvane.PaintColorPicker;
 public sealed class Plugin : IPlugin, IDisposable
 {
     public const string Name = "FNSPaintColorPicker";
-    public const string Version = "1.1.3";
+    public const string Version = "1.1.4";
     // Pulsar injects this delegate before constructing the plugin.
 #pragma warning disable CS0649
     private static Func<string, string?, string>? GetConfigPath;
