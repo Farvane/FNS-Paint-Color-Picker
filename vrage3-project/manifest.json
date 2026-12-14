@@ -1,0 +1,120 @@
+{
+  "format": "FNS-VRAGE3-source-snapshot-v1",
+  "status": "scripted vanilla mod, before in-game test",
+  "source_archive": "source-assets.zip",
+  "excluded": [],
+  "files": {
+    "Assets/FNSModUiPlaceholder.png": {
+      "bytes": 247,
+      "sha256": "381eaeb8ad4ec26fb93444d999f08d1ebcbb4a429396d10cefc4947e6e3ccdf5",
+      "location": "source-assets.zip"
+    },
+    "Assets/FNSModUiPlaceholder.png.meta": {
+      "bytes": 909,
+      "sha256": "8681e7b0d561e91ba8fdf45c44614c3a34e3cadfcb87d2efacddede192c15d07",
+      "location": "snapshot"
+    },
+    "Assets.meta": {
+      "bytes": 400,
+      "sha256": "bbc8090f2951a16595b46eeda1e5ec97f2f462f3fb9cce8ed7c5725265aa8951",
+      "location": "snapshot"
+    },
+    "Content.meta": {
+      "bytes": 254,
+      "sha256": "5e7a91732a3ec110daf212d3d55da41fc68bf4c1bc132837580468a2894f2ec3",
+      "location": "snapshot"
+    },
+    "FNS Paint Gun Color Picker.vrgproj": {
+      "bytes": 1007,
+      "sha256": "0b21300c1e51cf77d04166e7e85bd1bc48c409be6b48e1f5543a70bf822c8cf5",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsAvalonia.cs": {
+      "bytes": 8457,
+      "sha256": "43fd0c430b649bf62c3034c68dc2fe8ee088e35a37628ec489f169c64e9fbce3",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsChord.cs": {
+      "bytes": 2945,
+      "sha256": "d5c1cd294e047cb80ef4bfa13f6efe0a8ee99ba5ad6f33ae96bd1f4a68568c73",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsHook.cs": {
+      "bytes": 882,
+      "sha256": "3ec28ecae11eb18b9dd41ce331060f3e2afa759d63a90957f6fc080b174da4b5",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsModUi.cs": {
+      "bytes": 3433,
+      "sha256": "3898fbadd827653e259722b0e8465a0e51908082ecd1c12bb18ecfb194733948",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsModUi.kit.json": {
+      "bytes": 825,
+      "sha256": "5f876c6aff77eb0e94e55a964b5f3aec318b577782bcfc5065f40c107419198c",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsRadial.cs": {
+      "bytes": 15886,
+      "sha256": "b1ecb1096ddb32b513314f9327938c1bcd8ab84b215b8deb45f3954d1af87e5e",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsReflect.cs": {
+      "bytes": 7719,
+      "sha256": "367402386ff03fc8905ca1ed4c8e2a109e71be8d2d85e4f4d517536db637e6fd",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsScreen.cs": {
+      "bytes": 8681,
+      "sha256": "4a8be90e4a4b05821bcf147f17b2e026916b75c53776e0718a31b87fa68efc88",
+      "location": "snapshot"
+    },
+    "Scripts/Client/FnsModUi/FnsUi.cs": {
+      "bytes": 7878,
+      "sha256": "579ca5d8209e88fd4d19683504ba873e7bf7b114a3de8ccd77b2afdb5b7330fe",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/HexColor.cs": {
+      "bytes": 1761,
+      "sha256": "d62afe6da75f5b2b0d7e6579a9f8633ec4903487557a76ed0bf366e5f47c7fbe",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/PaletteAccess.cs": {
+      "bytes": 17320,
+      "sha256": "add141cf2928875f88531799057d16cbf5aab39ceb7dad31e357faaa43fa018b",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/PickerApp.cs": {
+      "bytes": 7856,
+      "sha256": "307290c749142e9ae69addebaa8f69967771a7da6a10415026497fb4583e031c",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/PickerLog.cs": {
+      "bytes": 2048,
+      "sha256": "7c1aec1c6a791a3ceb9767561852ad01a83fce75caf37d440581df9f2b4a67f6",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/PickerScreens.cs": {
+      "bytes": 23124,
+      "sha256": "fc687e6d1971942f440d8126704a687051765c527250dc1cfd22e22061c271cc",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/PickerSettings.cs": {
+      "bytes": 13702,
+      "sha256": "6bfb2f7838b18bbff978d3c4a0384301bb8970bf495e93369d03d38f27d12ddb",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/Presets.cs": {
+      "bytes": 7696,
+      "sha256": "b12085b0fcdc4b815fa7574f0ff4c6a8e3205526423433083e8cded8878ed5b8",
+      "location": "snapshot"
+    },
+    "Scripts/Client/PaintPicker/WheelExtension.cs": {
+      "bytes": 15471,
+      "sha256": "8d477941f2e33c40d4be129b2fede8dde06657fa3bf81a02a84abdff590781a6",
+      "location": "snapshot"
+    }
+  },
+  "archive_sha256": "0aa775ff577c6ea53fe2a48e7d757ddbf2dbc38da43ce9e49ff858f2332eda87",
+  "archive_bytes": 387
+}
