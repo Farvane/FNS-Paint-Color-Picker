@@ -1,0 +1,13 @@
+Type hex colour codes (#RRGGBB or #RGB) into your paint gun palette, see the colour the game will actually store before you apply it, and keep named presets to reuse in other worlds.
+
+Script-only mod: it needs the -loadScripts launch option (Steam > Space Engineers 2 > Properties > Launch options). Without it the mod does nothing.
+
+- Ctrl+Alt+Home opens the FNS menu: Edit (the selected slot), Palette (every slot), Apply (a preset), Presets, Wheel and Settings. The hotkey can be changed or turned off in Settings.
+- On the paint gun's colour wheel, middle-click a colour to type its hex code. A Presets button sits in the centre of the wheel.
+- SE2 Default restores the stock palette with the game's exact values.
+- Presets are kept for every world in %AppData%\SpaceEngineers2\FNS\PaintGunColorPicker\settings.json. The palette itself belongs to each world.
+- Colours are sent through the game's own paint colour call, so only your own palette changes. Multiplayer has not been tested yet.
+
+The Pulsar plugin "[FNS] GRIDWORX - Paint Gun Color Picker" does the same. If both are loaded, the plugin keeps the colour wheel and the mod's menu still works.
+
+Community mod, not an official Keen Software House product.
