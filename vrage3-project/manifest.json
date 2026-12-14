@@ -1,6 +1,6 @@
 {
   "format": "FNS-VRAGE3-source-snapshot-v1",
-  "status": "scripted vanilla mod, before in-game test",
+  "status": "Workshop item 3856020270 uploaded private (FNS uploader)",
   "source_archive": "source-assets.zip",
   "excluded": [],
   "files": {
@@ -25,8 +25,13 @@
       "location": "snapshot"
     },
     "FNS Paint Gun Color Picker.vrgproj": {
-      "bytes": 1007,
-      "sha256": "0b21300c1e51cf77d04166e7e85bd1bc48c409be6b48e1f5543a70bf822c8cf5",
+      "bytes": 1105,
+      "sha256": "ca96fed6222c8bb89cfd3e9ce5be1b19e103b94ef5a879063fface3ead39a8ac",
+      "location": "snapshot"
+    },
+    "FNSWorkshop.ledger.json": {
+      "bytes": 2584,
+      "sha256": "1cd0b169d59a7dbf8b4e1f63b4ec6035419e22b6d2ec4f986f3773c32e2f575d",
       "location": "snapshot"
     },
     "Scripts/Client/FnsModUi/FnsAvalonia.cs": {

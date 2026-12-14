@@ -11,5 +11,7 @@ project has no Mod Hub metadata, so pass these every time:
   `thumbnail-recipe.json` re-renders it with `workshop_thumbnail`, which needs FNS-Dev-MCP f3d0985 or later)
 - version: `1.0.0`; change note: "First release: scripted vanilla version of the Paint Gun Color Picker plugin."
 
-State (2026-12-13): dry run passed (new item, first upload Private, 16 scripts). Not uploaded: the owner decides.
+State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private, 25 files with the 16 scripts),
+https://steamcommunity.com/sharedfiles/filedetails/?id=3856020270. Later uploads update this item and keep the visibility
+set on Steam.
 Preview colours and badge chosen by the owner (2026-12-13).
