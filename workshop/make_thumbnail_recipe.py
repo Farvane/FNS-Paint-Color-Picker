@@ -1,38 +1,46 @@
 """Writes workshop/thumbnail-recipe.json: the Paint Gun Color Picker's function thumbnail for workshop_thumbnail.
 
-What the mod does: a palette board on a stand beside a Command Bay station, holding the paint gun's 14 slots as a
-ring of colour tiles (clockwise from the top, as the stock wheel). The selected slot (FNS Green) has a white
-frame, and the seat is painted that colour. Tiles are painted-metal chips (backdrop paint); the frame glows. Run:
+What the mod does, as an industrial colour standard: a landscape chart on a stand beside a Command Bay station. Its
+columns are FNS palette colours (visual-design-and-fleet-standards.md), its rows each colour's tint, base and shade,
+like a fan-deck card; an OPC Orange rule runs along the top. The selected chip (OPC Orange) has a thin white frame and
+the seat is painted that colour. Chips are painted-metal panels (backdrop paint); the frame glows. Run:
 python workshop/make_thumbnail_recipe.py
 """
 import json
 import math
 from pathlib import Path
 
-SLOTS = ["#B54617", "#E96512", "#E9BE42", "#A8C83A", "#42B77B", "#2FA6A0", "#3584C4",   # OPC Orange, Safety
-         "#4A5CC4", "#7A4CC4", "#B04CA8", "#D84B42", "#C4D6E2", "#A5A5A5", "#465664"]   # Yellow, FNS Green/Blue,
-SELECTED = 4                                                                          # Hazard Red, Hull White
-HULL_WHITE = [0.888, 0.871, 0.838]                                                    # (FNS palette)
-SEAT_GREEN = [0.05, 0.5, 0.2]            # FNS Green #42B77B, as player paint
+COLUMNS = ["#A5A5A5", "#B54617", "#4A545E", "#3584C4", "#42B77B", "#E9BE42"]   # Hull White, OPC Orange, Graphite
+ROWS = [("tint", 0.35), ("base", 0.0), ("shade", -0.4)]                         # Gray, FNS Blue/Green, Safety Yellow
+SELECTED = (1, 1)                                    # column, row: OPC Orange base
+HULL_WHITE = [0.888, 0.871, 0.838]                   # the tool's Hull White (OPC paint) value
+ORANGE = "#B54617"
 
-BOARD_X, BOARD_Y, BOARD_ROT = 2.15, -0.7, -20     # board centre (x, y of its face), turned toward the camera
-BOARD = 2.2                                       # square board, metres
-BOARD_Z = 0.45                                    # board bottom above the floor
-RADIUS, TILE, SELECTED_TILE = 0.78, 0.3, 0.38
+BOARD_X, BOARD_Y, BOARD_ROT = 2.4, -0.85, -20         # chart centre (x, y of its face), turned toward the camera
+CHIP_W, CHIP_H, GAP, MARGIN = 0.34, 0.26, 0.04, 0.16
+BOARD_Z = 0.8                                        # chart bottom above the floor
+
+
+def mix(hex_rgb, amount):
+    """sRGB tint (amount > 0, toward white) or shade (amount < 0, toward black)."""
+    c = [int(hex_rgb[i:i + 2], 16) for i in (1, 3, 5)]
+    out = [v + (255 - v) * amount if amount > 0 else v * (1 + amount) for v in c]
+    return "#" + "".join(f"{round(v):02X}" for v in out)
 
 
 def linear(hex_rgb):
     c = [int(hex_rgb[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    return [round(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4, 4) for v in c]
+    return [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
 
 
 def paint(hex_rgb):
-    """Player paint for a palette hex, at the brightness of the tool's Hull White (OPC paint) value."""
-    return [round(min(1.0, v * 2.36), 4) for v in linear(hex_rgb)]
+    """Player paint for a hex colour. Scaled a little over its linear value (Hull White's OPC paint, 0.888, is 2.4x
+    #A5A5A5's; that factor turns saturated colours pastel), so chips and seat keep their colour."""
+    return [round(min(1.0, v * 1.35), 4) for v in linear(hex_rgb)]
 
 
 def on_board(u, z, size_w, size_h, front, material):
-    """A panel at board-local u (metres right of the board centre), bottom z, `front` metres toward the viewer."""
+    """A panel at chart-local u (metres right of the chart centre), bottom z, `front` metres toward the viewer."""
     r = math.radians(BOARD_ROT)
     x = BOARD_X + u * math.cos(r) + front * math.sin(r)
     y = BOARD_Y + u * math.sin(r) - front * math.cos(r)
@@ -41,46 +49,51 @@ def on_board(u, z, size_w, size_h, front, material):
 
 
 def main():
-    centre_z = BOARD_Z + BOARD / 2
-    backdrops = [on_board(0, BOARD_Z, BOARD, BOARD, 0.0, "PaintedMetalDarker"),           # the board
-                 on_board(0, 0, 0.07, BOARD_Z, -0.02, "PaintedMetalDarker")]               # its stand
-    glow = {}
-    for i, hex_rgb in enumerate(SLOTS):
-        a = math.radians(90 - i * 360 / len(SLOTS))                                       # clockwise from the top
-        u, cz = RADIUS * math.cos(a), centre_z + RADIUS * math.sin(a)
-        size = SELECTED_TILE if i == SELECTED else TILE
-        tile = on_board(u, cz - size / 2, size, size, 0.02, "PaintedMetalColorable")
-        tile["paint"] = paint(hex_rgb)                                                    # a real paint chip
-        backdrops.append(tile)
-        if i == SELECTED:                                                                  # white frame
-            f, w = size + 0.1, 0.025
-            backdrops += [on_board(u, cz - f / 2, f, w, 0.03, "FNSSelect"),
-                          on_board(u, cz + f / 2 - w, f, w, 0.03, "FNSSelect"),
-                          on_board(u - f / 2 + w / 2, cz - f / 2, w, f, 0.03, "FNSSelect"),
-                          on_board(u + f / 2 - w / 2, cz - f / 2, w, f, 0.03, "FNSSelect")]
-    glow["FNSSelect"] = [0.9, 0.92, 1.0, 3.0]
+    grid_w = len(COLUMNS) * CHIP_W + (len(COLUMNS) - 1) * GAP
+    grid_h = len(ROWS) * CHIP_H + (len(ROWS) - 1) * GAP
+    board_w, board_h = grid_w + 2 * MARGIN, grid_h + 2 * MARGIN
+    rule = on_board(0, BOARD_Z + board_h - 0.03, board_w, 0.03, 0.005, "PaintedMetalColorable")
+    rule["paint"] = paint(ORANGE)
+    backdrops = [on_board(0, BOARD_Z, board_w, board_h, 0.0, "PaintedMetalDarker"),      # the chart
+                 on_board(0, 0, 0.06, BOARD_Z, -0.02, "PaintedMetalDarker"),             # its stand
+                 rule]
+    for c, hex_rgb in enumerate(COLUMNS):
+        u = -grid_w / 2 + CHIP_W / 2 + c * (CHIP_W + GAP)
+        for r, (_, amount) in enumerate(ROWS):
+            z = BOARD_Z + MARGIN + (len(ROWS) - 1 - r) * (CHIP_H + GAP)                    # tint on top
+            chip = on_board(u, z, CHIP_W, CHIP_H, 0.01, "PaintedMetalColorable")
+            chip["paint"] = paint(mix(hex_rgb, amount))
+            backdrops.append(chip)
+            if (c, r) == SELECTED:                                                         # thin white frame
+                f, w = 0.014, 0.012
+                fw, fh = CHIP_W + 2 * f, CHIP_H + 2 * f
+                backdrops += [on_board(u, z - f, fw, w, 0.02, "FNSSelect"),
+                              on_board(u, z + CHIP_H + f - w, fw, w, 0.02, "FNSSelect"),
+                              on_board(u - fw / 2 + w / 2, z - f, w, fh, 0.02, "FNSSelect"),
+                              on_board(u + fw / 2 - w / 2, z - f, w, fh, 0.02, "FNSSelect")]
+    seat = [round(v, 4) for v in linear(mix(COLUMNS[SELECTED[0]], ROWS[SELECTED[1]][1]))]   # deeper on the seat
     recipe = {
         "title": "PAINT GUN COLOR PICKER",
         "modhub": "FNS Paint Gun Color Picker",
         "workshop": "FNS Paint Gun Color Picker",
-        "about": "What the mod does: the paint gun's 14 palette slots as a ring of painted-metal chips on a board (clockwise "
-                 "from the top, as the stock colour wheel), the selected slot (FNS Green #42B77B) in a white frame, and "
-                 "a Command Bay station whose seat is painted that colour. Generated by make_thumbnail_recipe.py. "
-                 "Badge REQUIRES -LOADSCRIPTS.",
+        "about": "What the mod does, as an industrial colour standard: FNS palette colours (columns) in tint, base and "
+                 "shade (rows) on a chart with an OPC Orange top rule, the selected chip (OPC Orange) in a thin white "
+                 "frame, and a Command Bay station whose seat is painted that colour. Generated by "
+                 "make_thumbnail_recipe.py. Badge REQUIRES -LOADSCRIPTS.",
         "placements": [
             {"blend": "FNS-Command-Stations/blender/generated/FNSCmdBayFrame.blend", "loc": [0, 0, 0], "rot": 0,
              "anchor": "origin"},
             {"blend": "FNS-Command-Stations/blender/generated/FNSCmdBaySeat.blend", "loc": [0, 0, 0], "rot": 0,
-             "anchor": "origin", "paint": SEAT_GREEN},
+             "anchor": "origin", "paint": seat},
         ],
         "backdrops": backdrops,
-        "glow": glow,
+        "glow": {"FNSSelect": [0.9, 0.92, 1.0, 3.0]},
         "extra_lights": [{"loc": [-3.2, -3.0, 3.0], "energy": 700, "color": [1.0, 0.8, 0.6], "size": 0.6},
-                         {"loc": [1.4, -3.6, 2.4], "energy": 220, "color": [0.95, 0.97, 1.0], "size": 1.0}],  # board
+                         {"loc": [1.4, -3.6, 2.4], "energy": 220, "color": [0.95, 0.97, 1.0], "size": 1.0}],  # chart
         "atlas_dirs": ["FNS-Decor-Pack/decals", "FNS-Bulwark/decals", "FNS-Bulwark-Passages/textures/fnstrims01"],
         "paint": HULL_WHITE,
         "camera": {"yaw": -22, "pitch": 6, "distance": 2.0},
-        "fit": [0.38, 0.72, 0.22, 0.92],     # the station; the board stands to its right
+        "fit": [0.36, 0.64, 0.22, 0.92],      # the station; the chart stands to its right
         "room": {"origin": [-6.0, 3.5]},
         "badge": "REQUIRES -LOADSCRIPTS",
     }
