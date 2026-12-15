@@ -5,13 +5,14 @@ project has no Mod Hub metadata, so pass these every time:
 
 - project: `FNS Paint Gun Color Picker`
 - title: `FNS Paint Gun Color Picker`
-- summary: the text of `description.txt` (1,217 bytes; the metadata record is about 2.7 kB of SE2's 5,000)
+- summary: the text of `description.txt` (about 1.5 kB; the metadata record is about 3 kB of SE2's 5,000)
 - tags: `["ModTagOther"]` (Mod Hub has no script tag)
 - preview: `workshop/thumbnail.jpg` (1920 x 1080, A2 layout, function thumbnail like Studio Lighting and Build Tools:
   an industrial colour-standard chart of FNS palette colours in tint, base and shade, the OPC Orange chip framed
   and a Command Bay seat painted OPC Orange; badge "REQUIRES -LOADSCRIPTS"). `make_thumbnail_recipe.py` writes
   `thumbnail-recipe.json`; `workshop_thumbnail` renders it (FNS-Dev-MCP f3d0985 or later)
-- version: `1.0.0`; change note: "First release: scripted vanilla version of the Paint Gun Color Picker plugin."
+- version: `1.1.0`; change note: "Palette screen: presets show their colours, and SE2 Default can be applied from there."
+- v1.0.0 (2026-12-13): first release. v1.1.0 is **not uploaded yet**.
 
 State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private, 25 files with the 16 scripts),
 https://steamcommunity.com/sharedfiles/filedetails/?id=3856020270. Later uploads update this item and keep the visibility

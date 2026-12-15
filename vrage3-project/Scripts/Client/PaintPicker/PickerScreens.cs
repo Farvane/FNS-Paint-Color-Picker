@@ -139,11 +139,7 @@ internal sealed class PickerScreens
                 foreach (PresetView preset in presets)
                 {
                     string presetName = preset.Name;
-                    object label = FnsAvalonia.Text(preset.IsBuiltIn ? presetName + " (built in)" : presetName);
-                    FnsReflect.Set(label, "Width", 260.0);
-                    FnsReflect.Set(label, "TextWrapping", FnsAvalonia.Enum("Media.TextWrapping", "NoWrap"));
-                    FnsReflect.Set(label, "TextTrimming", TextTrimming());
-                    FnsAvalonia.Align(label, null, "Center");
+                    object label = PresetLabel(preset);
                     object apply = FnsAvalonia.Button("Apply", () => Run(screen, "Presets", () =>
                     {
                         PresetApplied result = _app.Store.Apply(presetName);
@@ -231,7 +227,8 @@ internal sealed class PickerScreens
             if (_app.Store.Error != null)
                 FnsAvalonia.Add(screen.Body, FnsAvalonia.Text(_app.Store.Error, FnsTokens.BodySize, FnsTokens.Caution));
 
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Mod v" + PickerApp.Version + " (needs -loadScripts) on SE2 " + PaletteAccess.GameBuild + "."));
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Mod v" + PickerApp.Version + " (needs -loadScripts) on SE2 " + PaletteAccess.GameBuild +
+                (PaletteAccess.GameBuild == PickerApp.ValidatedBuild ? "." : " (checked on " + PickerApp.ValidatedBuild + ").")));
         });
     }
 
@@ -320,6 +317,16 @@ internal sealed class PickerScreens
         return row;
     }
 
+    private static object PresetLabel(PresetView preset)
+    {
+        object label = FnsAvalonia.Text(preset.IsBuiltIn ? preset.Name + " (built in)" : preset.Name);
+        FnsReflect.Set(label, "Width", 260.0);
+        FnsReflect.Set(label, "TextWrapping", FnsAvalonia.Enum("Media.TextWrapping", "NoWrap"));
+        FnsReflect.Set(label, "TextTrimming", TextTrimming());
+        FnsAvalonia.Align(label, null, "Center");
+        return label;
+    }
+
     internal static object Scroll(object content, double maxHeight)
     {
         object scroll = FnsAvalonia.Control("Controls.ScrollViewer");
@@ -360,25 +367,27 @@ internal sealed class PickerScreens
             FnsAvalonia.Add(Screen.Body, _status);
             FnsAvalonia.Add(Screen.Body, FnsAvalonia.Hint("Type #RRGGBB or #RGB next to a slot. \"Stored as\" shows the colour the game will actually keep. " +
                                                           "The palette belongs to this world; use presets to reuse it elsewhere."));
-            FnsAvalonia.Add(Screen.Body, Scroll(_slots, 520));
+            FnsAvalonia.Add(Screen.Body, Scroll(_slots, 440));
             FnsAvalonia.Add(Screen.Body, FnsAvalonia.Row(FnsAvalonia.Button("Apply all entered", () => Run(Screen, "Palette", ApplyAll))));
 
-            object fill = FnsAvalonia.Row();
+            // As in the plugin: a saved preset fills the inputs for review; SE2 Default is exact HSV, so it applies directly.
+            object presets = FnsAvalonia.Stack();
             foreach (PresetView preset in App.Store.Presets())
             {
-                if (preset.IsBuiltIn)
-                    continue;
-
+                string name = preset.Name;
                 IReadOnlyList<string> colors = preset.Colors;
-                FnsAvalonia.Add(fill, FnsAvalonia.Button(preset.Name, () => Run(Screen, "Palette", () => Fill(colors))));
+                object use = preset.IsBuiltIn
+                    ? FnsAvalonia.Button("Apply to all slots", () => Run(Screen, "Palette", () => ApplyPreset(name)), 180)
+                    : FnsAvalonia.Button("Load into slots", () => Run(Screen, "Palette", () => Fill(colors)), 180);
+                FnsAvalonia.Add(presets, FnsAvalonia.Row(PresetLabel(preset), Swatches(colors, 16), use));
             }
 
-            if (App.Store.Settings.Presets.Count > 0)
-            {
-                FnsAvalonia.Add(Screen.Body, FnsAvalonia.Heading("Fill the inputs from a preset"));
-                FnsAvalonia.Add(Screen.Body, fill);
-                FnsAvalonia.Add(Screen.Body, FnsAvalonia.Hint("Review, then Apply all entered. SE2 Default applies directly from Presets."));
-            }
+            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Heading("Presets"));
+            if (App.Store.Error != null)
+                FnsAvalonia.Add(Screen.Body, FnsAvalonia.Text(App.Store.Error, FnsTokens.BodySize, FnsTokens.Caution));
+
+            FnsAvalonia.Add(Screen.Body, Scroll(presets, 180));
+            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Hint("Load into slots fills the inputs: review, then Apply all entered. Save and delete presets on the Presets screen."));
 
             Refresh();
         }
@@ -445,6 +454,13 @@ internal sealed class PickerScreens
                 return "Entered colours already match the palette.";
 
             return "Sent " + result.Sent.Count + " slot(s)." + (result.Unchanged.Count > 0 ? " " + result.Unchanged.Count + " already matched." : string.Empty);
+        }
+
+        private string ApplyPreset(string name)
+        {
+            string result = App.Store.Apply(name).Describe(name);
+            Refresh();
+            return result;
         }
 
         private string Fill(IReadOnlyList<string> colors)

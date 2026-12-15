@@ -3,6 +3,13 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
+## mod-v1.1.0 (not uploaded yet)
+
+- Palette screen: presets show their colours; SE2 Default can be applied from there ("Apply to all slots"), as in the
+  plugin. A settings file problem is shown there too.
+- Settings shows the checked game build when the running one differs.
+- The mod now has every function of the plugin. Checked in game on SE2 4.1.1.97 (2026-12-15, screenshot).
+
 ## mod-v1.0.0 (Workshop item 3856020270, uploaded Private for testing 2026-12-13)
 
 First version of **FNS Paint Gun Color Picker**, the scripted vanilla mod (needs `-loadScripts`, script-only).

@@ -1,8 +1,10 @@
 {
   "format": "FNS-VRAGE3-source-snapshot-v1",
-  "status": "Workshop item 3856020270 uploaded private (FNS uploader)",
+  "status": "Captured by FNS Dev MCP mod_snapshot",
   "source_archive": "source-assets.zip",
-  "excluded": [],
+  "excluded": [
+    "ModProject.modhub-metadata (local/Workshop metadata)"
+  ],
   "files": {
     "Assets/FNSModUiPlaceholder.png": {
       "bytes": 247,
@@ -90,8 +92,8 @@
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerApp.cs": {
-      "bytes": 7856,
-      "sha256": "307290c749142e9ae69addebaa8f69967771a7da6a10415026497fb4583e031c",
+      "bytes": 8000,
+      "sha256": "ed542413c143ccdc2edc8a80cb1414b053bff86ddf4f8b5072fd9f7628301d8e",
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerLog.cs": {
@@ -100,8 +102,8 @@
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerScreens.cs": {
-      "bytes": 23124,
-      "sha256": "fc687e6d1971942f440d8126704a687051765c527250dc1cfd22e22061c271cc",
+      "bytes": 24015,
+      "sha256": "7cc3823fd7a495fbea0049cedbbb4e895ccdc54e47ecf8564bd635989203010f",
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerSettings.cs": {
