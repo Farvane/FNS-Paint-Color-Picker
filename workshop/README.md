@@ -12,9 +12,9 @@ project has no Mod Hub metadata, so pass these every time:
   and a Command Bay seat painted OPC Orange; badge "REQUIRES -LOADSCRIPTS"). `make_thumbnail_recipe.py` writes
   `thumbnail-recipe.json`; `workshop_thumbnail` renders it (FNS-Dev-MCP f3d0985 or later)
 - version: `1.1.0`; change note: "Palette screen: presets show their colours, and SE2 Default can be applied from there."
-- v1.0.0 (2026-12-13): first release. v1.1.0 is **not uploaded yet**.
+- v1.0.0 (2026-12-13): first release. v1.1.0 uploaded 2026-12-15 (item is Public).
 
-State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private, 25 files with the 16 scripts),
+State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private then, Public by 2026-12-15; 25 files with the 16 scripts),
 https://steamcommunity.com/sharedfiles/filedetails/?id=3856020270. Later uploads update this item and keep the visibility
 set on Steam.
 Preview: badge wording chosen by the owner (2026-12-13); colour-standard chart with OPC Orange selected chosen
