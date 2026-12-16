@@ -3,7 +3,7 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
-## mod-v1.1.0 (uploaded 2026-12-15)
+## mod-v1.1.0 (uploaded and withdrawn 2026-12-15; not tested without Pulsar yet)
 
 - Palette screen: presets show their colours; SE2 Default can be applied from there ("Apply to all slots"), as in the
   plugin. A settings file problem is shown there too.
