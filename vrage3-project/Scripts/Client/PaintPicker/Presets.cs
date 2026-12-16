@@ -72,11 +72,14 @@ internal sealed class PresetApplied
 
     public string Describe(string name)
     {
-        string text = Sent == 0
-            ? name + " already matches the palette."
-            : "Applied " + name + ": sent " + Sent + " slot(s)" + (Unchanged > 0 ? ", " + Unchanged + " already matched" : string.Empty) + ".";
-        return Ignored > 0 ? text + " " + Ignored + " extra preset colour(s) ignored." : text;
+        string text = Sent == 0 ? "The palette already is " + name + "." : name + " applied. " + Changed(Sent, Unchanged);
+        return Ignored > 0 ? text + " The preset has more colours than this palette has slots." : text;
     }
+
+    /// <summary>"12 slots changed, 2 already had their colour."</summary>
+    public static string Changed(int sent, int unchanged) => sent == 0
+        ? "Nothing to change: the slots already have these colours."
+        : sent + (sent == 1 ? " slot changed" : " slots changed") + (unchanged > 0 ? ", " + unchanged + " already had " + (unchanged == 1 ? "its" : "their") + " colour." : ".");
 }
 
 /// <summary>Owns the settings file: presets, hotkey, wheel extension and debug logging.</summary>

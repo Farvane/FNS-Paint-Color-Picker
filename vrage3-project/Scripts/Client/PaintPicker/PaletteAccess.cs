@@ -101,7 +101,24 @@ internal sealed class PaletteAccess
 
     /// <summary>Sends one slot; false when it already holds the colour.</summary>
     internal bool SetSlot(int index, HexColor color, string source) =>
-        SetSlots(new List<KeyValuePair<int, ColorHSV>> { new KeyValuePair<int, ColorHSV>(index, ToHsv(color)) }, source).Sent.Count == 1;
+        SetHex(new List<KeyValuePair<int, HexColor>> { new KeyValuePair<int, HexColor>(index, color) }, source).Sent.Count == 1;
+
+    /// <summary>
+    /// Sends several slots by hex code. A slot that already shows the code keeps its exact value: converting the code
+    /// again would shift it slightly, and blocks painted before would no longer match the slot.
+    /// </summary>
+    internal SlotWriteResult SetHex(IReadOnlyList<KeyValuePair<int, HexColor>> slots, string source)
+    {
+        List<ColorHSV> now = ReadHsv();
+        var exact = new List<KeyValuePair<int, ColorHSV>>();
+        foreach (KeyValuePair<int, HexColor> slot in slots)
+        {
+            bool same = slot.Key >= 0 && slot.Key < now.Count && ToHex(now[slot.Key]) == slot.Value;
+            exact.Add(new KeyValuePair<int, ColorHSV>(slot.Key, same ? now[slot.Key] : ToHsv(slot.Value)));
+        }
+
+        return SetSlots(exact, source);
+    }
 
     /// <summary>Sends several slots (exact HSV); slots that already hold the colour are not sent.</summary>
     internal SlotWriteResult SetSlots(IReadOnlyList<KeyValuePair<int, ColorHSV>> slots, string source)
@@ -147,10 +164,14 @@ internal sealed class PaletteAccess
         }
     }
 
-    /// <summary>The HSV the game stores for a hex colour (the plugin's ToHsv).</summary>
+    /// <summary>The HSV sent for a hex colour: the game's own value for a stock colour, else the plugin's ToHsv.</summary>
     internal static ColorHSV ToHsv(HexColor color)
     {
         EnsureConversions();
+        foreach (ColorHSV stock in StockPalette.Colors)
+            if (ToHex(stock) == color)
+                return stock;
+
         object avalonia = Activator.CreateInstance(M.AvaloniaColor!, (byte)255, color.R, color.G, color.B)!;
         return (ColorHSV)FnsReflect.Invoke(M.ToHsv!, null, avalonia)!;
     }

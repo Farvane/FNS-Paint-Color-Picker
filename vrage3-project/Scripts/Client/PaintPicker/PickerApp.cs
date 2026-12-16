@@ -23,7 +23,7 @@ public sealed class PickerApp : IFnsModUiApp
 
     private const string EditIcon = "M4 20 L5 15 L16 4 L20 8 L9 19 Z M14 6 L18 10";
     private const string PaletteIcon = "M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z";
-    private const string ApplyIcon = "M12 3 C9 8 6 11 6 15 A6 6 0 0 0 18 15 C18 11 15 8 12 3 Z";
+    private const string ApplyIcon = "M12 3 L7 11 A6 6 0 1 0 17 11 Z";
     private const string PresetsIcon = "M6 3 H18 V21 L12 16 L6 21 Z";
     private const string WheelIcon = "M12 3 A9 9 0 1 0 12.01 3 M12 3 V21 M3 12 H21";
     private const string SettingsIcon = "M4 6 H20 M4 12 H20 M4 18 H20 M9 4 V8 M15 10 V14 M7 16 V20";
@@ -90,8 +90,8 @@ public sealed class PickerApp : IFnsModUiApp
         Store.SetHotkey(chord);
         _hotkey = parsed;
         return parsed == null
-            ? "Hotkey off. Open the menu from the colour wheel's Presets button or turn the hotkey back on here."
-            : "Hotkey saved: " + parsed.Text + ".";
+            ? "Hotkey off. The colour wheel still works; to open this menu again, set a hotkey before you close this window."
+            : "The menu now opens with " + parsed.Text + ".";
     }
 
     /// <summary>Turns the colour wheel extension on or off (saved).</summary>
@@ -102,7 +102,7 @@ public sealed class PickerApp : IFnsModUiApp
 
         Store.SetWheelExtension(on);
         ApplyWheelSetting();
-        return "Colour wheel extension " + (on ? "on" : "off") + ".";
+        return on ? "You can edit colours on the paint gun's wheel." : "The paint gun's wheel is the game's own again.";
     }
 
     private void OpenRadial(FnsUi ui)

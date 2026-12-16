@@ -17,6 +17,7 @@ internal sealed class PickerScreens
     private readonly FnsUi _ui;
     private readonly PickerApp _app;
     private PaletteView? _paletteView;
+    private WindowForm? _form;
     private DateTime _nextRefresh;
 
     public PickerScreens(FnsUi ui, PickerApp app)
@@ -25,9 +26,10 @@ internal sealed class PickerScreens
         _app = app;
     }
 
-    /// <summary>Per frame: the open Palette screen follows the game's palette once a second (the plugin's timer).</summary>
+    /// <summary>Per frame: key capture; the open Palette screen follows the game's palette once a second.</summary>
     public void Tick()
     {
+        _form?.Tick();
         if (_paletteView == null)
             return;
 
@@ -49,20 +51,19 @@ internal sealed class PickerScreens
     {
         FnsScreen.Open(_ui, "Edit slot " + (slot + 1), screen =>
         {
-            object current = Swatch(null, 40);
-            object currentText = FnsAvalonia.Text(string.Empty);
-            object input = FnsAvalonia.Input("#RRGGBB", 7, 150);
+            WindowForm form = Form(screen, "Slot editor");
+            object before = Swatch(null, 40);
+            object beforeText = WindowForm.Text(string.Empty, 260);
+            object input = WindowForm.Input("#RRGGBB", 7, 150);
             object preview = Swatch(null, 40);
-            object hint = FnsAvalonia.Text(string.Empty);
-            foreach (object control in new[] { currentText, hint })
-                FnsAvalonia.Align(control, null, "Center");
+            object hint = WindowForm.Text(string.Empty, 260);
 
             List<HexColor> palette = _app.Palette.ReadPalette();
             if (slot < palette.Count)
             {
                 HexColor color = palette[slot];
-                Paint(current, color);
-                FnsAvalonia.SetText(currentText, "Slot " + (slot + 1) + " is " + color);
+                Paint(before, color);
+                FnsAvalonia.SetText(beforeText, "Now " + color);
                 FnsAvalonia.SetText(input, color.ToString());
             }
             else
@@ -70,40 +71,47 @@ internal sealed class PickerScreens
                 screen.Feedback(_app.Palette.Status, FnsTokens.Caution);
             }
 
-            Action save = () => Run(screen, "Slot editor", () =>
+            Func<string?> save = () =>
             {
                 if (!HexColor.TryParse(FnsAvalonia.TextOf(input), out HexColor color, out string error))
-                    return error;
+                    throw new InvalidOperationException(error);
 
                 bool sent = _app.Palette.SetSlot(slot, color, "Slot editor");
                 if (sent)
                     saved?.Invoke(PaletteAccess.ToHsv(color));
 
                 screen.Close();
-                // The wheel's slice shows the result when opened from the wheel; from the radial nothing else does.
+                // The wheel's slice shows the result when opened from the wheel; from the menu nothing else does.
                 if (saved == null)
-                    _ui.Toast(sent ? "Slot " + (slot + 1) + " set to " + color + "." : "Slot " + (slot + 1) + " already holds " + color + ".");
+                    _ui.Toast("Slot " + (slot + 1) + (sent ? " is now " : " is already ") + color + ".");
                 return null;
-            });
+            };
 
-            FnsAvalonia.OnTextChanged(input, () => ShowPreview(input, preview, hint));
-            FnsAvalonia.OnEnter(input, save);
+            object button = form.Button("Save", save, 120);
+            void Changed()
+            {
+                ShowPreview(input, preview, hint);
+                FnsAvalonia.SetEnabled(button, HexColor.TryParse(FnsAvalonia.TextOf(input), out _, out _));
+            }
+
+            FnsAvalonia.OnTextChanged(input, Changed);
+            FnsAvalonia.OnEnter(input, () => form.Run(save));
             FnsAvalonia.FocusWhenShown(input);
-            ShowPreview(input, preview, hint);
+            Changed();
 
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(current, currentText));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(input, preview, hint));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(FnsAvalonia.Button("Save", save, 120)));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Type #RRGGBB or #RGB. Enter saves; Esc cancels."));
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(before, beforeText));
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(preview, input, hint));
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(button));
+            FnsAvalonia.Add(screen.Body, WindowForm.Note("A hex code such as #E96512 or #F80. Enter saves, Esc cancels.", 480));
         }, top);
     }
 
-    /// <summary>"Palette": every slot with a hex input, preview and Set; Apply all entered; fill inputs from a preset.</summary>
+    /// <summary>"Palette": every slot with a hex input, preview and Set; Apply all; presets to load or apply.</summary>
     public void OpenPalette()
     {
         FnsScreen? opened = FnsScreen.Open(_ui, "Palette", screen =>
         {
-            var view = new PaletteView(this, screen);
+            var view = new PaletteView(this, screen, Form(screen, "Palette"));
             _paletteView = view;
             _nextRefresh = DateTime.UtcNow + RefreshEvery;
             view.Build();
@@ -118,138 +126,109 @@ internal sealed class PickerScreens
     {
         FnsScreen.Open(_ui, "Presets", screen =>
         {
+            WindowForm form = Form(screen, "Presets");
             object list = FnsAvalonia.Stack();
-            object name = FnsAvalonia.Input("New preset name", PickerSettings.MaxPresetNameLength, 260);
-            Action rebuild = null!;
-            Action save = () => Run(screen, "Presets", () =>
+            object name = WindowForm.Input("New name", PickerSettings.MaxPresetNameLength, 260);
+            string Typed() => PickerSettings.NormalizeName(FnsAvalonia.TextOf(name));
+            Func<string?> save = () =>
             {
-                string saved = _app.Store.SaveCurrent(FnsAvalonia.TextOf(name));
-                FnsAvalonia.SetText(name, string.Empty);
-                rebuild();
-                return "Saved " + saved + ".";
-            });
+                string preset = Typed();
+                if (preset.Length == 0)
+                    throw new InvalidOperationException("Type a name first");
 
-            rebuild = () =>
+                if (_app.Store.Settings.Presets.ContainsKey(preset) && !form.Confirmed("save " + preset))
+                    return "\"" + preset + "\" already exists. Press Save again to replace it.";
+
+                string saved = _app.Store.SaveCurrent(preset);
+                FnsAvalonia.SetText(name, string.Empty);
+                return "Saved \"" + saved + "\".";
+            };
+            object saveButton = form.Button("Save current palette", save);
+            void NameChanged() => FnsAvalonia.SetEnabled(saveButton, Typed().Length > 0 && _app.Store.Error == null);
+
+            form.OnUpdate(() =>
             {
                 FnsAvalonia.Clear(list);
                 if (_app.Store.Error != null)
-                    FnsAvalonia.Add(list, FnsAvalonia.Text(_app.Store.Error, FnsTokens.BodySize, FnsTokens.Caution));
+                    FnsAvalonia.Add(list, WindowForm.Text(_app.Store.Error, 640, FnsTokens.Caution));
 
                 List<PresetView> presets = _app.Store.Presets();
                 foreach (PresetView preset in presets)
                 {
                     string presetName = preset.Name;
-                    object label = PresetLabel(preset);
-                    object apply = FnsAvalonia.Button("Apply", () => Run(screen, "Presets", () =>
+                    object apply = form.Button("Apply", () =>
                     {
                         PresetApplied result = _app.Store.Apply(presetName);
                         applied?.Invoke(result.Shown);
                         return result.Describe(presetName);
-                    }), 100);
-                    object row = FnsAvalonia.Row(label, Swatches(preset.Colors, 14), apply);
+                    }, 100);
+                    object row = FnsAvalonia.Row(PresetLabel(preset), Swatches(preset.Colors, 14), apply);
                     if (!preset.IsBuiltIn)
                     {
-                        FnsAvalonia.Add(row, FnsAvalonia.Button("Delete", () => Run(screen, "Presets", () =>
+                        FnsAvalonia.Add(row, form.Button("Delete", () =>
                         {
+                            if (!form.Confirmed("delete " + presetName))
+                                return "Press Delete again to delete \"" + presetName + "\".";
+
                             _app.Store.Delete(presetName);
-                            rebuild();
-                            return "Deleted " + presetName + ".";
-                        }), 100));
+                            return "Deleted \"" + presetName + "\".";
+                        }, 100));
                     }
 
                     FnsAvalonia.Add(list, row);
                 }
 
-                if (presets.Count == 1)
-                    FnsAvalonia.Add(list, FnsAvalonia.Hint("No saved presets yet. Name the current palette below and save it."));
-            };
+                NameChanged();
+            });
 
-            FnsAvalonia.OnEnter(name, save);
-            rebuild();
-            FnsAvalonia.Add(screen.Body, Scroll(list, 480));
+            FnsAvalonia.OnTextChanged(name, NameChanged);
+            FnsAvalonia.OnEnter(name, () => form.Run(save));
+            FnsAvalonia.Add(screen.Body, WindowForm.Scroll(list, 480));
             FnsAvalonia.Add(screen.Body, FnsAvalonia.Heading("Save the current palette"));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(name, FnsAvalonia.Button("Save current palette", save)));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Presets are kept for every world. The palette itself belongs to each world."));
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(name, saveButton));
+            FnsAvalonia.Add(screen.Body, WindowForm.Note("Type a name first. Presets work in every world; the palette itself belongs to this world.", 640));
+            form.Update();
         }, top);
     }
 
-    /// <summary>"Settings": hotkey, colour wheel extension, debug logging, where the settings file lives.</summary>
+    /// <summary>"Settings": hotkey, colour wheel buttons, debug logging, where the settings file lives.</summary>
     public void OpenSettings()
     {
         FnsScreen.Open(_ui, "Settings", screen =>
         {
-            object hotkey = FnsAvalonia.Input(PickerSettings.DefaultHotkey, 40, 260);
-            FnsAvalonia.SetText(hotkey, _app.Store.Settings.Hotkey);
-            Action saveHotkey = () => Run(screen, "Settings", () => _app.SetHotkey(FnsAvalonia.TextOf(hotkey)));
-            FnsAvalonia.OnEnter(hotkey, saveHotkey);
+            WindowForm form = Form(screen, "Settings");
+            const double width = 760;
+            FnsAvalonia.Add(screen.Body, form.KeyRow("Menu hotkey", () => _app.Store.Settings.Hotkey, _app.SetHotkey, PickerSettings.DefaultHotkey));
 
-            object wheelState = FnsAvalonia.Text(string.Empty);
-            object debugState = FnsAvalonia.Text(string.Empty);
-            FnsAvalonia.Align(wheelState, null, "Center");
-            FnsAvalonia.Align(debugState, null, "Center");
-            FnsReflect.Set(wheelState, "Width", 360.0);
-            FnsReflect.Set(debugState, "Width", 360.0);
-            Action show = () =>
-            {
-                FnsAvalonia.SetText(wheelState, "Colour wheel extension: " + (_app.PluginLoaded ? "off (the Pulsar plugin has it)" : _app.WheelOn ? "on" : "off"));
-                FnsAvalonia.SetText(debugState, "Debug logging: " + (PickerLog.DebugEnabled ? "on" : "off"));
-            };
+            FnsAvalonia.Add(screen.Body, FnsAvalonia.Heading("Paint gun colour wheel"));
+            object wheel = WindowForm.CheckBox("Edit colours on the wheel", _app.WheelOn, on => form.Run(() => _app.SetWheel(on)));
+            FnsAvalonia.SetEnabled(wheel, !_app.PluginLoaded);
+            FnsAvalonia.Add(screen.Body, wheel);
+            FnsAvalonia.Add(screen.Body, WindowForm.Note(_app.PluginLoaded
+                ? "The Pulsar plugin is loaded and does this already."
+                : "Middle-click a colour on the wheel to type its code. A Presets button sits in the middle of the wheel.", width));
 
-            object wheel = FnsAvalonia.Button("Turn on or off", () => Run(screen, "Settings", () =>
-            {
-                string result = _app.SetWheel(!_app.WheelOn);
-                show();
-                return result;
-            }), 180);
-            FnsReflect.Set(wheel, "IsEnabled", !_app.PluginLoaded);
-            object debug = FnsAvalonia.Button("Turn on or off", () => Run(screen, "Settings", () =>
-            {
-                bool on = !PickerLog.DebugEnabled;
-                bool saved = _app.Store.SetDebugLogging(on);
-                show();
-                return saved
-                    ? "Debug logging " + (on ? "on. Look for [FNS Paint Color Picker] [debug] lines in the SE2 log." : "off.")
-                    : "Debug logging " + (on ? "on" : "off") + " for this session only (settings could not be saved).";
-            }), 180);
-            show();
-
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Heading("Hotkey"));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(hotkey, FnsAvalonia.Button("Save hotkey", saveHotkey)));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Opens this tool's menu. Use Ctrl+Alt+<key> or Ctrl+Alt+Shift+<key>; leave it empty to turn the hotkey off."));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Heading("Colour wheel"));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(wheelState, wheel));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Middle-click a colour on the paint gun's wheel to type its hex code; Presets sits in the wheel's centre."));
             FnsAvalonia.Add(screen.Body, FnsAvalonia.Heading("Troubleshooting"));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Row(debugState, debug));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Debug logging writes detailed [debug] lines to the SE2 log. Leave it off for normal play."));
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Settings file: " + (_app.Store.File ?? PickerSettings.DefaultFile()) +
-                ". To reuse presets from the Pulsar plugin, close the game and copy its settings.json here."));
+            FnsAvalonia.Add(screen.Body, WindowForm.CheckBox("Write detailed steps to the game log", PickerLog.DebugEnabled, on => form.Run(() =>
+                _app.Store.SetDebugLogging(on)
+                    ? on ? "Detailed logging is on." : "Detailed logging is off."
+                    : "Detailed logging is " + (on ? "on" : "off") + " until you quit the game (the settings could not be saved).")));
+            FnsAvalonia.Add(screen.Body, WindowForm.Note("Settings file: " + (_app.Store.File ?? PickerSettings.DefaultFile()) +
+                Environment.NewLine + "To bring presets over from the Pulsar plugin, close the game and copy its settings.json there.", width));
             if (_app.Store.Error != null)
-                FnsAvalonia.Add(screen.Body, FnsAvalonia.Text(_app.Store.Error, FnsTokens.BodySize, FnsTokens.Caution));
+                FnsAvalonia.Add(screen.Body, WindowForm.Text(_app.Store.Error, width, FnsTokens.Caution));
 
-            FnsAvalonia.Add(screen.Body, FnsAvalonia.Hint("Mod v" + PickerApp.Version + " (needs -loadScripts) on SE2 " + PaletteAccess.GameBuild +
-                (PaletteAccess.GameBuild == PickerApp.ValidatedBuild ? "." : " (checked on " + PickerApp.ValidatedBuild + ").")));
+            FnsAvalonia.Add(screen.Body, WindowForm.Note("Mod v" + PickerApp.Version + " on SE2 " + PaletteAccess.GameBuild +
+                (PaletteAccess.GameBuild == PickerApp.ValidatedBuild ? string.Empty : " (checked on " + PickerApp.ValidatedBuild + ")"), width));
+            form.Update();
         });
     }
 
-    /// <summary>Runs a screen action and shows its result (null = the action closed the screen itself).</summary>
-    internal static void Run(FnsScreen screen, string what, Func<string?> action)
+    private WindowForm Form(FnsScreen screen, string what) => _form = new WindowForm(_ui, screen, error =>
     {
-        try
-        {
-            string? message = action();
-            if (message != null && screen.IsOpen)
-                screen.Feedback(message);
-
-            PickerLog.Debug(what + ": " + (message ?? "done, closed"));
-        }
-        catch (Exception error)
-        {
-            PickerLog.Failed(what, error);
-            if (screen.IsOpen)
-                screen.Feedback(PickerLog.Describe(error), FnsTokens.Warning);
-        }
-    }
+        PickerLog.Failed(what, error);
+        return PickerLog.Describe(error);
+    });
 
     private static void Guard(string what, Action action)
     {
@@ -263,33 +242,32 @@ internal sealed class PickerScreens
         }
     }
 
-    /// <summary>Shows what the game will store for the typed value ("Exact" or "Stored as #…"), or the parse error.</summary>
-    internal static void ShowPreview(object input, object preview, object hint)
+    /// <summary>Shows what the game will store for the typed code (only when that differs), or what is wrong with it.</summary>
+    private static void ShowPreview(object input, object preview, object hint)
     {
         string text = FnsAvalonia.TextOf(input);
         if (string.IsNullOrWhiteSpace(text))
         {
-            FnsReflect.Set(preview, "IsVisible", false);
+            FnsReflect.Set(preview, "Background", null);
             FnsAvalonia.SetText(hint, string.Empty);
         }
         else if (HexColor.TryParse(text, out HexColor color, out string error))
         {
             HexColor stored = PaletteAccess.Stored(color);
             Paint(preview, stored);
-            FnsReflect.Set(preview, "IsVisible", true);
-            FnsReflect.Set(hint, "Foreground", FnsAvalonia.Brush(FnsTokens.TextPrimary));
-            FnsAvalonia.SetText(hint, stored == color ? "Exact" : "Stored as " + stored);
+            FnsReflect.Set(hint, "Foreground", FnsAvalonia.Brush(FnsTokens.TextSecondary));
+            FnsAvalonia.SetText(hint, stored == color ? string.Empty : "Stored as " + stored);
         }
         else
         {
-            FnsReflect.Set(preview, "IsVisible", false);
+            FnsReflect.Set(preview, "Background", null);
             FnsReflect.Set(hint, "Foreground", FnsAvalonia.Brush(FnsTokens.Warning));
             FnsAvalonia.SetText(hint, error);
         }
     }
 
     /// <summary>A colour swatch with a 1 px outline (empty until painted).</summary>
-    internal static object Swatch(HexColor? color, double size)
+    private static object Swatch(HexColor? color, double size)
     {
         object swatch = FnsAvalonia.Control("Controls.Border");
         FnsReflect.Set(swatch, "Width", size);
@@ -303,9 +281,9 @@ internal sealed class PickerScreens
         return swatch;
     }
 
-    internal static void Paint(object swatch, HexColor color) => FnsReflect.Set(swatch, "Background", FnsAvalonia.Brush(color.ToString()));
+    private static void Paint(object swatch, HexColor color) => FnsReflect.Set(swatch, "Background", FnsAvalonia.Brush(color.ToString()));
 
-    internal static object Swatches(IReadOnlyList<string> colors, double size)
+    private static object Swatches(IReadOnlyList<string> colors, double size)
     {
         object row = FnsAvalonia.Row();
         FnsReflect.Set(row, "Spacing", 2.0);
@@ -319,20 +297,10 @@ internal sealed class PickerScreens
 
     private static object PresetLabel(PresetView preset)
     {
-        object label = FnsAvalonia.Text(preset.IsBuiltIn ? preset.Name + " (built in)" : preset.Name);
-        FnsReflect.Set(label, "Width", 260.0);
+        object label = WindowForm.Text(preset.IsBuiltIn ? preset.Name + " (built in)" : preset.Name, 260);
         FnsReflect.Set(label, "TextWrapping", FnsAvalonia.Enum("Media.TextWrapping", "NoWrap"));
         FnsReflect.Set(label, "TextTrimming", TextTrimming());
-        FnsAvalonia.Align(label, null, "Center");
         return label;
-    }
-
-    internal static object Scroll(object content, double maxHeight)
-    {
-        object scroll = FnsAvalonia.Control("Controls.ScrollViewer");
-        FnsReflect.Set(scroll, "Content", content);
-        FnsReflect.Set(scroll, "MaxHeight", maxHeight);
-        return scroll;
     }
 
     // Avalonia 11: TextTrimming is a class with static instances; older builds had an enum.
@@ -344,17 +312,20 @@ internal sealed class PickerScreens
             : type.GetProperty("CharacterEllipsis")?.GetValue(null) ?? throw new MissingMemberException(type.Name, "CharacterEllipsis");
     }
 
-    /// <summary>The Palette screen's live content.</summary>
+    /// <summary>The Palette screen's live content: the slots in two columns, so all of them show at once.</summary>
     private sealed class PaletteView
     {
         private readonly PickerScreens _owner;
+        private readonly WindowForm _form;
         private readonly List<SlotRow> _rows = new List<SlotRow>();
-        private readonly object _status = FnsAvalonia.Text(string.Empty);
-        private readonly object _slots = FnsAvalonia.Stack();
+        private readonly object _status = WindowForm.Text(string.Empty, 900, FnsTokens.Caution);
+        private readonly object _slots = FnsAvalonia.Row();
+        private object? _applyAll;
 
-        public PaletteView(PickerScreens owner, FnsScreen screen)
+        public PaletteView(PickerScreens owner, FnsScreen screen, WindowForm form)
         {
             _owner = owner;
+            _form = form;
             Screen = screen;
         }
 
@@ -364,37 +335,42 @@ internal sealed class PickerScreens
 
         public void Build()
         {
+            FnsReflect.Set(_slots, "Spacing", 40.0);
+            _applyAll = _form.Button("Apply all typed codes", ApplyAll);
             FnsAvalonia.Add(Screen.Body, _status);
-            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Hint("Type #RRGGBB or #RGB next to a slot. \"Stored as\" shows the colour the game will actually keep. " +
-                                                          "The palette belongs to this world; use presets to reuse it elsewhere."));
-            FnsAvalonia.Add(Screen.Body, Scroll(_slots, 440));
-            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Row(FnsAvalonia.Button("Apply all entered", () => Run(Screen, "Palette", ApplyAll))));
+            FnsAvalonia.Add(Screen.Body, WindowForm.Note("Type a hex code such as #E96512 next to a slot, then Set it. The small square shows the colour you will get.", 1000));
+            FnsAvalonia.Add(Screen.Body, WindowForm.Scroll(_slots, 460));
+            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Row(_applyAll));
 
-            // As in the plugin: a saved preset fills the inputs for review; SE2 Default is exact HSV, so it applies directly.
+            // As in the plugin: a saved preset fills the inputs for review; SE2 Default is exact, so it applies directly.
             object presets = FnsAvalonia.Stack();
             foreach (PresetView preset in App.Store.Presets())
             {
                 string name = preset.Name;
                 IReadOnlyList<string> colors = preset.Colors;
-                object use = preset.IsBuiltIn
-                    ? FnsAvalonia.Button("Apply to all slots", () => Run(Screen, "Palette", () => ApplyPreset(name)), 180)
-                    : FnsAvalonia.Button("Load into slots", () => Run(Screen, "Palette", () => Fill(colors)), 180);
-                FnsAvalonia.Add(presets, FnsAvalonia.Row(PresetLabel(preset), Swatches(colors, 16), use));
+                object row = FnsAvalonia.Row(PresetLabel(preset), Swatches(colors, 16), _form.Button("Apply to all slots", () => ApplyPreset(name), 180));
+                if (!preset.IsBuiltIn)
+                    FnsAvalonia.Add(row, _form.Button("Load into slots", () => Fill(colors), 160));
+
+                FnsAvalonia.Add(presets, row);
             }
 
             FnsAvalonia.Add(Screen.Body, FnsAvalonia.Heading("Presets"));
             if (App.Store.Error != null)
-                FnsAvalonia.Add(Screen.Body, FnsAvalonia.Text(App.Store.Error, FnsTokens.BodySize, FnsTokens.Caution));
+                FnsAvalonia.Add(Screen.Body, WindowForm.Text(App.Store.Error, 1000, FnsTokens.Caution));
 
-            FnsAvalonia.Add(Screen.Body, Scroll(presets, 180));
-            FnsAvalonia.Add(Screen.Body, FnsAvalonia.Hint("Load into slots fills the inputs: review, then Apply all entered. Save and delete presets on the Presets screen."));
+            FnsAvalonia.Add(Screen.Body, WindowForm.Scroll(presets, 150));
+            if (App.Store.Settings.Presets.Count > 0)
+                FnsAvalonia.Add(Screen.Body, WindowForm.Note("Load into slots only fills in the codes, so you can change some before you apply them.", 1000));
 
+            _form.OnUpdate(Refresh);
             Refresh();
         }
 
         public void Refresh()
         {
-            FnsAvalonia.SetText(_status, "Status: " + App.Palette.Status);
+            string status = App.Palette.Status;
+            WindowForm.SetNote(_status, status.StartsWith("Ready", StringComparison.Ordinal) ? string.Empty : status);
             List<HexColor> palette = App.Palette.ReadPalette();
             if (palette.Count != _rows.Count)
                 Rebuild(palette.Count);
@@ -402,64 +378,81 @@ internal sealed class PickerScreens
             int current = App.Palette.CurrentIndex;
             for (int i = 0; i < palette.Count; i++)
                 _rows[i].Show(palette[i], i == current);
+
+            UpdateApplyAll();
         }
 
         private void Rebuild(int count)
         {
             _rows.Clear();
             FnsAvalonia.Clear(_slots);
+            object? column = null;
             for (int i = 0; i < count; i++)
             {
-                int slot = i;
-                var row = new SlotRow(slot, color => Run(Screen, "Palette", () => Set(slot, color)));
-                _rows.Add(row);
-                FnsAvalonia.Add(_slots, row.View);
-            }
+                if (i == 0 || i == (count + 1) / 2)
+                {
+                    column = FnsAvalonia.Stack();
+                    FnsAvalonia.Add(_slots, column);
+                }
 
-            if (count == 0)
-                FnsAvalonia.Add(_slots, FnsAvalonia.Hint("No palette yet. Wait a moment after the world loads."));
+                int slot = i;
+                var row = new SlotRow(slot, () => _form.Run(() => Set(slot)), UpdateApplyAll);
+                _rows.Add(row);
+                FnsAvalonia.Add(column!, row.View);
+            }
         }
 
-        private string Set(int slot, HexColor color)
+        /// <summary>Ready when at least one code is typed and none is wrong.</summary>
+        private void UpdateApplyAll()
         {
-            string result = App.Palette.SetSlot(slot, color, "Palette slot " + (slot + 1))
-                ? "Sent slot " + (slot + 1) + " = " + color + ". The swatch updates when the game confirms."
-                : "Slot " + (slot + 1) + " already holds " + color + ".";
-            Refresh();
-            return result;
+            int typed = 0;
+            bool wrong = false;
+            foreach (SlotRow row in _rows)
+            {
+                if (row.TryGetEntered(out _, out string error))
+                    typed++;
+                else
+                    wrong |= error.Length > 0;
+            }
+
+            if (_applyAll != null)
+                FnsAvalonia.SetEnabled(_applyAll, typed > 0 && !wrong);
+        }
+
+        private string Set(int slot)
+        {
+            if (!_rows[slot].TryGetEntered(out HexColor color, out string error))
+                throw new InvalidOperationException(error.Length > 0 ? error : "Type a code first");
+
+            bool sent = App.Palette.SetSlot(slot, color, "Palette slot " + (slot + 1));
+            _rows[slot].Enter(string.Empty);
+            return "Slot " + (slot + 1) + (sent ? " is now " : " is already ") + color + ".";
         }
 
         private string ApplyAll()
         {
-            var slots = new List<KeyValuePair<int, ColorHSV>>();
+            var slots = new List<KeyValuePair<int, HexColor>>();
             foreach (SlotRow row in _rows)
             {
-                if (!row.TryGetEntered(out HexColor color, out string error))
-                {
-                    if (error.Length > 0)
-                        return "Slot " + (row.Index + 1) + ": " + error + ". Nothing sent.";
-
-                    continue;
-                }
-
-                slots.Add(new KeyValuePair<int, ColorHSV>(row.Index, PaletteAccess.ToHsv(color)));
+                if (row.TryGetEntered(out HexColor color, out string error))
+                    slots.Add(new KeyValuePair<int, HexColor>(row.Index, color));
+                else if (error.Length > 0)
+                    throw new InvalidOperationException("Slot " + (row.Index + 1) + ": " + error + ". Nothing was changed");
             }
 
             if (slots.Count == 0)
-                return "Enter at least one hex value.";
+                throw new InvalidOperationException("Type a code first");
 
-            SlotWriteResult result = App.Palette.SetSlots(slots, "Palette apply all");
-            Refresh();
-            if (result.Sent.Count == 0)
-                return "Entered colours already match the palette.";
-
-            return "Sent " + result.Sent.Count + " slot(s)." + (result.Unchanged.Count > 0 ? " " + result.Unchanged.Count + " already matched." : string.Empty);
+            SlotWriteResult result = App.Palette.SetHex(slots, "Palette apply all");
+            ClearInputs();
+            return PresetApplied.Changed(result.Sent.Count, result.Unchanged.Count);
         }
 
         private string ApplyPreset(string name)
         {
             string result = App.Store.Apply(name).Describe(name);
-            Refresh();
+            // Typed codes belong to the palette from before; applying them now would undo the preset.
+            ClearInputs();
             return result;
         }
 
@@ -471,38 +464,42 @@ internal sealed class PickerScreens
             for (int i = 0; i < _rows.Count; i++)
                 _rows[i].Enter(i < colors.Count ? colors[i] : string.Empty);
 
-            return "Preset entered into the slots. Review, then click Apply all entered." + (colors.Count > _rows.Count ? " Extra preset colours were ignored." : string.Empty);
+            return "The codes are filled in. Change what you like, then press Apply all typed codes." +
+                   (colors.Count > _rows.Count ? " The preset has more colours than this palette has slots." : string.Empty);
+        }
+
+        private void ClearInputs()
+        {
+            foreach (SlotRow row in _rows)
+                row.Enter(string.Empty);
         }
     }
 
-    /// <summary>One palette slot: current swatch and label, hex input, preview, hint, Set.</summary>
+    /// <summary>One palette slot: current swatch and code, hex input, Set, preview and hint.</summary>
     private sealed class SlotRow
     {
         private readonly object _current = Swatch(null, 28);
-        private readonly object _label = FnsAvalonia.Text(string.Empty);
-        private readonly object _input = FnsAvalonia.Input("#RRGGBB", 7, 130);
+        private readonly object _label = WindowForm.Text(string.Empty, 210);
+        private readonly object _input = WindowForm.Input("#RRGGBB", 7, 120);
         private readonly object _preview = Swatch(null, 28);
-        private readonly object _hint = FnsAvalonia.Text(string.Empty);
+        private readonly object _hint = WindowForm.Text(string.Empty, 170);
+        private readonly object _set;
 
-        public SlotRow(int index, Action<HexColor> set)
+        public SlotRow(int index, Action set, Action changed)
         {
             Index = index;
-            FnsReflect.Set(_label, "Width", 240.0);
-            FnsReflect.Set(_hint, "Width", 200.0);
-            FnsAvalonia.Align(_label, null, "Center");
-            FnsAvalonia.Align(_hint, null, "Center");
-            FnsReflect.Set(_preview, "IsVisible", false);
-            Action apply = () =>
+            _set = FnsAvalonia.Button("Set", set, 70);
+            void Changed()
             {
-                if (HexColor.TryParse(FnsAvalonia.TextOf(_input), out HexColor color, out string error))
-                    set(color);
-                else
-                    FnsAvalonia.SetText(_hint, error);
-            };
+                ShowPreview(_input, _preview, _hint);
+                FnsAvalonia.SetEnabled(_set, TryGetEntered(out _, out _));
+                changed();
+            }
 
-            FnsAvalonia.OnTextChanged(_input, () => ShowPreview(_input, _preview, _hint));
-            FnsAvalonia.OnEnter(_input, apply);
-            View = FnsAvalonia.Row(_current, _label, _input, _preview, _hint, FnsAvalonia.Button("Set", apply, 80));
+            FnsAvalonia.OnTextChanged(_input, Changed);
+            FnsAvalonia.OnEnter(_input, set);
+            FnsAvalonia.SetEnabled(_set, false);
+            View = FnsAvalonia.Row(_current, _label, _input, _preview, _set, _hint);
         }
 
         public int Index { get; }
@@ -513,24 +510,17 @@ internal sealed class PickerScreens
         {
             Paint(_current, color);
             FnsReflect.Set(_current, "BorderThickness", FnsAvalonia.Thickness(selected ? 3 : 1));
-            FnsAvalonia.SetText(_label, (Index + 1) + ". " + color + (selected ? "  (selected)" : string.Empty));
+            FnsAvalonia.SetText(_label, (Index + 1) + ". " + color + (selected ? " (in use)" : string.Empty));
         }
 
-        public void Enter(string hex)
-        {
-            FnsAvalonia.SetText(_input, hex);
-            ShowPreview(_input, _preview, _hint);
-        }
+        public void Enter(string hex) => FnsAvalonia.SetText(_input, hex);
 
         public bool TryGetEntered(out HexColor color, out string error)
         {
             color = default;
             error = string.Empty;
             string text = FnsAvalonia.TextOf(_input);
-            if (string.IsNullOrWhiteSpace(text))
-                return false;
-
-            return HexColor.TryParse(text, out color, out error);
+            return !string.IsNullOrWhiteSpace(text) && HexColor.TryParse(text, out color, out error);
         }
     }
 }
