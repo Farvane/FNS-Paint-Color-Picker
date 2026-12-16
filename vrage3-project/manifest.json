@@ -32,8 +32,8 @@
       "location": "snapshot"
     },
     "FNSWorkshop.ledger.json": {
-      "bytes": 7306,
-      "sha256": "0dc04bae288ca99709a1f768e1e81b874abef77e8a3493f2dbbb1dd3c72cb51f",
+      "bytes": 10006,
+      "sha256": "0fdc86517449d403676cd40e5b1467ffab9cc179bee765bfce1710a4a5b56ea7",
       "location": "snapshot"
     },
     "Scripts/Client/FnsModUi/FnsAvalonia.cs": {

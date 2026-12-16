@@ -91,6 +91,37 @@
       "eResult": 1,
       "ok": true,
       "visibilitySent": null
+    },
+    {
+      "time": "2026-12-15 19:11:51",
+      "item": "3856020270",
+      "version": "1.1.0",
+      "note": "v1.1.0, now tested in the game without Pulsar: The Palette window shows all slots at once, presets show their colours, and any preset can be applied from there. The typed code is readable, stock colours keep their exact value, saving over or deleting a preset asks first, and the hotkey is set by pressing it.",
+      "files": 26,
+      "bytes": 377904,
+      "manifestSha256": "9634c5809c3f9496e83e50e902ac44c2c8130daca570a66fee7876b82d2a7a51",
+      "scripts": {
+        "Scripts/Client/FnsModUi/FnsAvalonia.cs": "93e96d888ba9ab59bf1905bd89b8c1c1b6301835eaf7ee565ce555b9cc60a233",
+        "Scripts/Client/FnsModUi/FnsChord.cs": "9ad851d94afbbf7a4ca8e18749b9289f27d7406a7938a10ff005b778376c0ad9",
+        "Scripts/Client/FnsModUi/FnsHook.cs": "3ec28ecae11eb18b9dd41ce331060f3e2afa759d63a90957f6fc080b174da4b5",
+        "Scripts/Client/FnsModUi/FnsModUi.cs": "f986e468fa95a4b4aeeaf1efcc5015982603c4f0641fa7b2c1ddd0d1d8c82ea9",
+        "Scripts/Client/FnsModUi/FnsRadial.cs": "0a9e7464c87f4c06033f12a6936f84a0b1144542a39e81422d8f3c83ff6ab65f",
+        "Scripts/Client/FnsModUi/FnsReflect.cs": "367402386ff03fc8905ca1ed4c8e2a109e71be8d2d85e4f4d517536db637e6fd",
+        "Scripts/Client/FnsModUi/FnsScreen.cs": "4a8be90e4a4b05821bcf147f17b2e026916b75c53776e0718a31b87fa68efc88",
+        "Scripts/Client/FnsModUi/FnsUi.cs": "44db291523894479088ef58cc321d71c66921fc60c6938258a02088148a8cece",
+        "Scripts/Client/PaintPicker/HexColor.cs": "d62afe6da75f5b2b0d7e6579a9f8633ec4903487557a76ed0bf366e5f47c7fbe",
+        "Scripts/Client/PaintPicker/PaletteAccess.cs": "f83387987f2d50cf4029ac4ec8125352bfbb88099238fd5b9d2a8dc61b1b7b49",
+        "Scripts/Client/PaintPicker/PickerApp.cs": "f943042622a76d3e561720097c7ddaba603771fb327fd739ca867ab0679e8a40",
+        "Scripts/Client/PaintPicker/PickerLog.cs": "7c1aec1c6a791a3ceb9767561852ad01a83fce75caf37d440581df9f2b4a67f6",
+        "Scripts/Client/PaintPicker/PickerScreens.cs": "d879e03733cefd4e111df2e97e9dd0bb018b4500d69ef0a74cb6b275eda0a01c",
+        "Scripts/Client/PaintPicker/PickerSettings.cs": "6bfb2f7838b18bbff978d3c4a0384301bb8970bf495e93369d03d38f27d12ddb",
+        "Scripts/Client/PaintPicker/Presets.cs": "e05b158d4e8e4b5dae7fa04aefee348eaf1937dce9617c9f45b3e15e5cf3a5b3",
+        "Scripts/Client/PaintPicker/WheelExtension.cs": "8d477941f2e33c40d4be129b2fede8dde06657fa3bf81a02a84abdff590781a6",
+        "Scripts/Client/PaintPicker/WindowForm.cs": "f490285186f5e537f93b5665aa34794471890a0b4c1328e1b1c1e7da363c8483"
+      },
+      "eResult": 1,
+      "ok": true,
+      "visibilitySent": null
     }
   ],
   "item": "3856020270",

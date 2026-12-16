@@ -12,7 +12,7 @@ project has no Mod Hub metadata, so pass these every time:
   and a Command Bay seat painted OPC Orange; badge "REQUIRES -LOADSCRIPTS"). `make_thumbnail_recipe.py` writes
   `thumbnail-recipe.json`; `workshop_thumbnail` renders it (FNS-Dev-MCP f3d0985 or later)
 - version: `1.1.0`; change note: "The Palette window shows all slots at once, presets show their colours, and any preset can be applied from there. The typed code is readable, stock colours keep their exact value, saving over or deleting a preset asks first, and the hotkey is set by pressing it."
-- v1.0.0 (2026-12-13): first release. v1.1.0 uploaded 2026-12-15 and withdrawn the same day: the item (Public) is back on v1.0.0 until v1.1.0 passes a vanilla test without Pulsar.
+- v1.0.0 (2026-12-13): first release. A first v1.1.0 build was uploaded and withdrawn 2026-12-15; the final v1.1.0, tested without Pulsar, was uploaded later that day (item is Public).
 
 State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private then, Public by 2026-12-15; 25 files with the 16 scripts),
 https://steamcommunity.com/sharedfiles/filedetails/?id=3856020270. Later uploads update this item and keep the visibility
