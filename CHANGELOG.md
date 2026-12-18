@@ -3,6 +3,10 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
+## Unreleased: mod UI kit 0.4.0 (2026-12-17, not uploaded yet)
+
+- Kit 0.4.0 (2026-12-17): SE2 4.1.1.97 never clears compiled mod scripts, so on kit 0.3.0 a second world with a different mod list in the same game session failed ("World could not be loaded"; log "same key ... Key: Client"). The kit now releases the mod's scripts when the game unloads it. Tested in vanilla SE2 4.1.1.97 with `-loadScripts`, four worlds in one session from world mod lists (Paint picker, Paint picker + another FNS mod, none, Paint picker): "scripts released for reloading" at each change, the kit started again on each load, the hotkey opened the radial from the new copy only, nothing answered in the world without the mod, no load errors. A launch without the live test tool reached the main menu with the mod mounted, no errors.
+
 ## mod-v1.1.0 (uploaded 2026-12-15; replaces a first build withdrawn the same day)
 
 - Palette screen: presets show their colours; SE2 Default can be applied from there ("Apply to all slots"), as in the
