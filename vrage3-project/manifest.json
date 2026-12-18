@@ -97,8 +97,8 @@
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerApp.cs": {
-      "bytes": 8047,
-      "sha256": "f943042622a76d3e561720097c7ddaba603771fb327fd739ca867ab0679e8a40",
+      "bytes": 7848,
+      "sha256": "9402e6ab2fc4782bd72f08b0187d6c37d30fbce157631de6be12b3e072df16a0",
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerLog.cs": {
