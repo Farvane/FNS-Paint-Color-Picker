@@ -3,6 +3,10 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
+## mod-v1.2.1 (2026-12-20): mod UI kit 0.5.2
+
+- Mod UI kit 0.5.2 (FNS-Dev-MCP ddffa45), the kit FNS PiP moved onto. For this mod: the footer tag of its windows is at least 60 wide; nothing else changes (the new radial options and the block-screen fix are not used here).
+
 ## mod-v1.2.0 (2026-12-20): FNS screen look and toolbar buttons, mod UI kit 0.5.1
 
 - The radial and the windows wear the FNS screen look (cut plates, a card that says what each item does, framed
