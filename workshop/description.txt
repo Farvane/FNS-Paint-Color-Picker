@@ -2,7 +2,8 @@ Type hex colour codes (#RRGGBB or #RGB) into your paint gun palette, see the col
 
 Script-only mod: it needs the -loadScripts launch option (Steam > Space Engineers 2 > Properties > Launch options). Without it the mod does nothing.
 
-- Ctrl+Alt+Home opens the FNS menu: Edit (the selected slot), Palette (every slot), Apply (a preset), Presets, Wheel and Settings. The hotkey can be changed or turned off in Settings.
+- Ctrl+Alt+Home opens the FNS menu: Edit (the selected slot), Palette (every slot), Apply (a preset), Presets, Wheel and Settings. A card beside it says what each item does. The hotkey can be changed or turned off in Settings.
+- Toolbar buttons for the menu, Edit, Palette, Apply and Wheel: G-screen > FNS Tools > Paint Gun Color Picker.
 - On the paint gun's colour wheel, middle-click a colour to type its hex code. A Presets button sits in the centre of the wheel.
 - Presets show their colours. Load one into the slots to review it first, or apply it to all slots at once.
 - SE2 Default restores the stock palette with the game's exact values.

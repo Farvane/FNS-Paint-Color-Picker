@@ -224,7 +224,7 @@
     },
     "Scripts/Client/PaintPicker/PickerApp.cs": {
       "bytes": 11311,
-      "sha256": "83a24464377140bb0a3216de213a2232e068e8fd1a5a4e80ab492a83a7d5e9cd",
+      "sha256": "83f7ebf329fced3c8df639683ad9424df950cbe88ad427f0f56b89063135d0a8",
       "location": "snapshot"
     },
     "Scripts/Client/PaintPicker/PickerLog.cs": {

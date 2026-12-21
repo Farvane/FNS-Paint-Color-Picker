@@ -3,6 +3,14 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
+## mod-v1.2.0 (2026-12-20): FNS screen look and toolbar buttons, mod UI kit 0.5.1
+
+- The radial and the windows wear the FNS screen look (cut plates, a card that says what each item does, framed
+  windows with the Circle F).
+- Five toolbar buttons (G-screen: FNS Tools > Paint Gun Color Picker): the menu, Edit selected colour, Palette window,
+  the Apply preset ring and Wheel on/off. Their ids are saved in worlds; never rename them.
+- Owner playtest passed 2026-12-20 in vanilla SE2 4.1.1.97 with `-loadScripts`, all three FNS scripted mods together; checked by script before and after a code review (kit 0.5.1).
+
 ## mod-v1.1.1 (2026-12-17): mod UI kit 0.4.0
 
 - Kit 0.4.0 (2026-12-17): SE2 4.1.1.97 never clears compiled mod scripts, so on kit 0.3.0 a second world with a different mod list in the same game session failed ("World could not be loaded"; log "same key ... Key: Client"). The kit now releases the mod's scripts when the game unloads it. Tested in vanilla SE2 4.1.1.97 with `-loadScripts`, four worlds in one session from world mod lists (Paint picker, Paint picker + another FNS mod, none, Paint picker): "scripts released for reloading" at each change, the kit started again on each load, the hotkey opened the radial from the new copy only, nothing answered in the world without the mod, no load errors. A launch without the live test tool reached the main menu with the mod mounted and logged only the usual mount warning (contentcache.vrb not in the project root); no world was loaded there, so the scripts were not run without the live tool. Version check (2026-12-17): the v1.1.1 build logs "mod v1.1.1 loaded" in a world with all three FNS scripted mods, its hotkey opens the menu, and the scripts are released and loaded again after a world without mods.
