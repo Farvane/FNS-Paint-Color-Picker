@@ -1,0 +1,34 @@
+{
+ "about": "Toolbar button icons (owner-approved set, 2026-12-20). Draw with FNS-Dev-MCP kits/mod-ui/tools/icons.py toolbar/icons.json",
+ "prefix": "FNSPaintTool_",
+ "out": "build",
+ "icons": [
+  {
+   "id": "Menu",
+   "word": "PAINT",
+   "ring": true,
+   "path": "M12 3 A9 9 0 1 0 12.01 3 M12 9 A3 3 0 1 0 12.01 9 M12 3 V9 M12 15 V21 M3 12 H9 M15 12 H21"
+  },
+  {
+   "id": "Edit",
+   "word": "EDIT",
+   "path": "M4 20 L5 15 L16 4 L20 8 L9 19 Z M14 6 L18 10"
+  },
+  {
+   "id": "Palette",
+   "word": "PALETTE",
+   "path": "M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z"
+  },
+  {
+   "id": "Apply",
+   "word": "APPLY",
+   "ring": true,
+   "path": "M12 3 L7 11 A6 6 0 1 0 17 11 Z"
+  },
+  {
+   "id": "Wheel",
+   "word": "WHEEL",
+   "path": "M12 3 A9 9 0 1 0 12.01 3 M12 3 V21 M3 12 H21"
+  }
+ ]
+}

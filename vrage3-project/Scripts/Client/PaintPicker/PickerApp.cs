@@ -1,6 +1,7 @@
 // FNS Paint Gun Color Picker (vanilla mod, needs -loadScripts): the kit app. One hotkey (default Ctrl+Alt+Home, see
 // FNS-Dev-MCP docs/UI_STANDARDS.md) opens the FNS radial: Edit, Palette, Apply, Presets, Wheel, Settings. The stock paint
-// wheel keeps the plugin's middle-click editor and centre Presets button (WheelExtension). Client-only: nothing is
+// wheel keeps the plugin's middle-click editor and centre Presets button (WheelExtension). Five actions are also toolbar
+// buttons (G-screen: FNS Tools > Paint Gun Color Picker); their ids are saved in players' worlds and never change. Client-only: nothing is
 // added to definitions and nothing script-defined is saved; palette changes go through the game's own networked call.
 #nullable enable
 using System;
@@ -34,6 +35,8 @@ public sealed class PickerApp : IFnsModUiApp
     private PickerScreens? _screens;
     private FnsChord? _hotkey;
     private bool _pluginLoaded;
+    private FnsToolbar? _toolbar;
+    private object? _session;
 
     /// <inheritdoc/>
     public string Name => "Paint Gun Color Picker";
@@ -57,6 +60,15 @@ public sealed class PickerApp : IFnsModUiApp
         _palette = new PaletteAccess(ui);
         _store = new PresetStore(_palette);
         _screens = new PickerScreens(ui, this);
+        FnsCircleF.Asset = "43c247da-2d09-424d-adff-1fbdc9d6778b";              // Assets/FNSCircleF.png
+        _toolbar = new FnsToolbar("FNS.PaintPicker", ToolbarButtons(), ButtonItem, text => ui.Toast(text))
+        {
+            Prefix = "Paint",
+            Category = "FNS Tools",
+            Page = "Paint Gun Color Picker",
+            PageHint = "Drag a Color Picker button to your toolbar. Using it won't put away your tool.",
+            OnOverlay = "f5da0cc7-bd75-4c0b-a665-5c0557f9d990",                // Assets/FNSPaintTool_On.png
+        };
         _pluginLoaded = IsPluginLoaded();
         _hotkey = ParseHotkey(_store.Settings.Hotkey);
         _wheel = new WheelExtension(ui,
@@ -75,6 +87,13 @@ public sealed class PickerApp : IFnsModUiApp
     /// <inheritdoc/>
     public void Tick(FnsUi ui)
     {
+        if (!ReferenceEquals(ui.GameSession, _session))
+        {
+            _session = ui.GameSession;
+            _toolbar?.Forget();
+        }
+
+        _toolbar?.Step(ui);
         _palette!.Tick();
         _wheel!.Tick();
         _screens!.Tick();
@@ -108,21 +127,69 @@ public sealed class PickerApp : IFnsModUiApp
     private void OpenRadial(FnsUi ui)
     {
         PickerLog.Debug("Hotkey: opening the radial");
-        FnsRadial.Open(ui, new[]
+        FnsRadial.Open(ui, new List<FnsRadialItem>
         {
-            new FnsRadialItem("Edit") { Icon = EditIcon, Disabled = NotReady, Run = () => EditSelected() },
-            new FnsRadialItem("Palette") { Icon = PaletteIcon, Disabled = NotReady, Run = () => _screens!.OpenPalette() },
-            new FnsRadialItem("Apply") { Icon = ApplyIcon, Disabled = NotReady, Children = ApplyRing },
-            new FnsRadialItem("Presets") { Icon = PresetsIcon, Run = () => _screens!.OpenPresets(false, null) },
-            new FnsRadialItem("Wheel")
-            {
-                Icon = WheelIcon,
-                IsOn = () => WheelOn,
-                Disabled = () => _pluginLoaded ? "The Pulsar plugin is loaded and handles the colour wheel" : null,
-                Run = () => ToastResult(ui, () => SetWheel(!WheelOn)),
-            },
-            new FnsRadialItem("Settings") { Icon = SettingsIcon, Run = () => _screens!.OpenSettings() },
+            EditItem(),
+            PaletteItem(),
+            new FnsRadialItem("Apply") { Icon = ApplyIcon, Disabled = NotReady, Children = ApplyRing, Does = "Apply one of your colour presets to the paint gun's palette." },
+            new FnsRadialItem("Presets") { Icon = PresetsIcon, Run = () => _screens!.OpenPresets(false, null), Does = "Save, load, rename and delete colour presets." },
+            WheelItem(ui),
+            new FnsRadialItem("Settings") { Icon = SettingsIcon, Run = () => _screens!.OpenSettings(), Does = "Hotkey and other settings." },
         });
+    }
+
+    private FnsRadialItem EditItem() => new FnsRadialItem("Edit")
+    {
+        Icon = EditIcon, Disabled = NotReady, Run = () => EditSelected(), Does = "Edit the colour selected on the paint gun: hex, RGB or HSV.",
+    };
+
+    private FnsRadialItem PaletteItem() => new FnsRadialItem("Palette")
+    {
+        Icon = PaletteIcon, Disabled = NotReady, Run = () => _screens!.OpenPalette(), Does = "See and edit the whole palette at once.",
+    };
+
+    private FnsRadialItem WheelItem(FnsUi ui) => new FnsRadialItem("Wheel")
+    {
+        Icon = WheelIcon,
+        Does = "Edit colours straight from the paint gun's own colour wheel (middle click), with Presets in its centre.",
+        IsOn = () => WheelOn,
+        Disabled = () => _pluginLoaded ? "The Pulsar plugin is loaded and handles the colour wheel" : null,
+        Run = () => ToastResult(ui, () => SetWheel(!WheelOn)),
+    };
+
+    // ---- Toolbar buttons (owner-approved set, 2026-12-20). Never rename an id: players' saved toolbars hold them. ----
+
+    private static List<FnsToolbarButton> ToolbarButtons() => new List<FnsToolbarButton>
+    {
+        new FnsToolbarButton("Menu", "Color Picker menu", "Open the Paint Gun Color Picker menu.", "4e3d368b-baa1-4d22-b9ab-0e5f76ac9521"),
+        new FnsToolbarButton("Edit", "Edit selected colour", "Edit the colour selected on the paint gun.", "850a1be6-cede-4828-8d06-d05366ba56f8"),
+        new FnsToolbarButton("Palette", "Palette window", "See and edit the whole palette.", "b6c9a134-d5f5-4ff5-9a87-75b565b9cfba"),
+        new FnsToolbarButton("Apply", "Apply preset", "Open the Apply menu of your colour presets.", "938934f6-2e7b-4a4a-8717-660e5c28c9ea"),
+        new FnsToolbarButton("Wheel", "Wheel on / off", "Turn editing on the paint gun's colour wheel on or off.", "55da2c2d-5788-4c1b-a901-aa0981adf1ba"),
+    };
+
+    private FnsRadialItem? ButtonItem(FnsToolbarButton button)
+    {
+        FnsUi ui = FnsUi.Session;
+        switch (button.Id)
+        {
+            case "Menu":
+                return new FnsRadialItem(button.Title) { Run = () => OpenRadial(ui) };
+            case "Edit":
+                return EditItem();
+            case "Palette":
+                return PaletteItem();
+            case "Apply":
+                return new FnsRadialItem(button.Title)
+                {
+                    Disabled = NotReady,
+                    Run = () => FnsRadial.Open(ui, ApplyRing(), new FnsRadialOptions { Title = "Apply preset" }),
+                };
+            case "Wheel":
+                return WheelItem(ui);
+            default:
+                return null;
+        }
     }
 
     private string? NotReady()
@@ -151,11 +218,11 @@ public sealed class PickerApp : IFnsModUiApp
         for (int i = 0; i < presets.Count && i < 7; i++)
         {
             string name = presets[i].Name;
-            items.Add(new FnsRadialItem(name) { Run = () => ToastResult(FnsUi.Session, () => Store.Apply(name).Describe(name)) });
+            items.Add(new FnsRadialItem(name) { Run = () => ToastResult(FnsUi.Session, () => Store.Apply(name).Describe(name)), Does = "Put the colours of " + name + " on the paint gun's palette." });
         }
 
-        items.Add(new FnsRadialItem("Save current…") { Run = () => _screens!.OpenPresets(false, null) });
-        items.Add(new FnsRadialItem(presets.Count > 7 ? "More presets…" : "All presets…") { Run = () => _screens!.OpenPresets(false, null) });
+        items.Add(new FnsRadialItem("Save current…") { Run = () => _screens!.OpenPresets(false, null), Does = "Save the palette you have now as a preset." });
+        items.Add(new FnsRadialItem(presets.Count > 7 ? "More presets…" : "All presets…") { Run = () => _screens!.OpenPresets(false, null), Does = "Open the Presets window: save, load, rename and delete colour presets." });
         return items;
     }
 
