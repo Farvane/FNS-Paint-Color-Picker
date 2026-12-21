@@ -14,6 +14,7 @@ project has no Mod Hub metadata, so pass these every time:
 - version: `1.1.0`; change note: "The Palette window shows all slots at once, presets show their colours, and any preset can be applied from there. The typed code is readable, stock colours keep their exact value, saving over or deleting a preset asks first, and the hotkey is set by pressing it."
 - v1.0.0 (2026-12-13): first release. A first v1.1.0 build was uploaded and withdrawn 2026-12-15; the final v1.1.0, tested without Pulsar, was uploaded later that day (item is Public).
 - v1.1.1 (2026-12-17): mod UI kit 0.4.0, switching to a world with a different mod list no longer needs a game restart. Uploaded with workshop_publish; the item stays Public.
+- v1.2.0 (2026-12-20): FNS screen look (card beside the menu, framed windows), toolbar buttons, mod UI kit 0.5.1. Owner playtest passed and code review done before the upload. Uploaded with workshop_publish; the item stays Public.
 
 State: uploaded 2026-12-13 for testing as Workshop item 3856020270 (Private then, Public by 2026-12-15; 25 files with the 16 scripts),
 https://steamcommunity.com/sharedfiles/filedetails/?id=3856020270. Later uploads update this item and keep the visibility
