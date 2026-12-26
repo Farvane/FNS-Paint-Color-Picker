@@ -15,7 +15,7 @@ namespace Farvane.PaintColorPicker.Mod;
 public sealed class PickerApp : IFnsModUiApp
 {
     /// <summary>Mod version (tags mod-vX.Y.Z).</summary>
-    public const string Version = "1.2.1";
+    public const string Version = "1.2.2";
 
     /// <summary>The build this release was checked on. Other builds load.</summary>
     internal const string ValidatedBuild = "4.1.1.97";
