@@ -3,6 +3,10 @@
 Tags: `plugin-vX.Y.Z` for the Pulsar plugin (earlier plugin releases were tagged `vX.Y.Z`; their notes are in
 `artifacts/` and the GitHub releases) and `mod-vX.Y.Z` for the scripted vanilla mod.
 
+## mod-v1.2.2 (2026-12-25): mod UI kit 0.5.4
+
+- Mod UI kit 0.5.4 (FNS-Dev-MCP d8c3c0e): large menu drawings are split so they cannot crash the game's UI drawing (found in FNS PiP; never seen in this mod). Tested in vanilla SE2 4.1.1.97 with all five menu mods loaded.
+
 ## mod-v1.2.1 (2026-12-20): mod UI kit 0.5.2
 
 - Mod UI kit 0.5.2 (FNS-Dev-MCP ddffa45), the kit FNS PiP moved onto. For this mod: the footer tag of its windows is at least 60 wide; nothing else changes (the new radial options and the block-screen fix are not used here).
